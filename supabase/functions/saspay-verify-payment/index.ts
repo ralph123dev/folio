@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
             const { data: pendingTxs, error: fetchErr } = await supabase
                 .from("payment_transactions")
                 .select("id, provider_reference, user_id, amount, status")
-                .eq("status", "pending");
+                .eq("status", "pending")
+                .eq("provider", "saspay");
             if (fetchErr)
                 throw fetchErr;
             const results = [];
@@ -67,6 +68,7 @@ Deno.serve(async (req) => {
             .select("id, provider_reference, user_id, status")
             .eq("provider_reference", paymentId)
             .eq("user_id", userId)
+            .eq("provider", "saspay")
             .maybeSingle();
         if (transactionError)
             throw transactionError;

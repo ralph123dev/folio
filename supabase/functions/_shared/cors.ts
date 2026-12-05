@@ -15,14 +15,14 @@ const getAllowedOrigins = () => {
         : FALLBACK_ORIGINS;
     return [...new Set([...configuredOrigins, ...DEVELOPMENT_ORIGINS])];
 };
+export const isAllowedOrigin = (origin: string) => getAllowedOrigins().includes(origin);
 export const getCorsHeaders = (req, extra = {}) => {
     const origin = req.headers.get("Origin") ?? "";
-    const allowed = getAllowedOrigins();
     const headers = {
         "Vary": "Origin",
         ...extra,
     };
-    if (origin && allowed.includes(origin)) {
+    if (origin && isAllowedOrigin(origin)) {
         headers["Access-Control-Allow-Origin"] = origin;
     }
     return headers;

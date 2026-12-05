@@ -7,4 +7,5 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './index.css';
 import App from './App.jsx';
-createRoot(document.getElementById('root')).render(_jsx(StrictMode, { children: _jsx(GoogleOAuthProvider, { clientId: import.meta.env.VITE_GOOGLE_CLIENT_ID, children: _jsx(App, {}) }) }));
+const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').replace(/\\[rn]/g, '').trim();
+createRoot(document.getElementById('root')).render(_jsx(StrictMode, { children: _jsx(GoogleOAuthProvider, { clientId: googleClientId, children: _jsx(App, {}) }) }));

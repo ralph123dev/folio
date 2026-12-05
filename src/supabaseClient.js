@@ -1,8 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
+const normalizeEnvValue = (value) => value.replace(/\\[rn]/g, '').replace(/["'\r\n]/g, '').trim();
 const rawUrl = import.meta.env.VITE_SUPABASE_URL || 'https://yasxjodaccjvajttqrlo.supabase.co';
-const supabaseUrl = rawUrl.replace(/["'\r\n]/g, '').trim();
+const supabaseUrl = normalizeEnvValue(rawUrl);
 const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_spzxbz44VeHYPIwkmQqEsA_iuhCKTIc';
-const supabaseAnonKey = rawKey.replace(/["'\r\n]/g, '').trim();
+const supabaseAnonKey = normalizeEnvValue(rawKey);
 const detectFreshAuthCallback = (url, params) => {
     if (!params.access_token || !params.expires_at || !params.expires_in)
         return true;

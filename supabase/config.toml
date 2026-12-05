@@ -34,6 +34,11 @@ verify_jwt = false
 import_map = "./functions/analyze-portfolio/deno.json"
 entrypoint = "./functions/analyze-portfolio/index.ts"
 
+[functions.gemini-analysis]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/gemini-analysis/index.ts"
+
 [functions.get-contact-boost-contacts]
 enabled = true
 verify_jwt = false
@@ -53,3 +58,15 @@ entrypoint = "./functions/daily-email-unsubscribe/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/notify-promax-client-request/index.ts"
+
+[functions.kpay-init-deposit]
+enabled = true
+verify_jwt = true
+import_map = "./functions/kpay-init-deposit/deno.json"
+entrypoint = "./functions/kpay-init-deposit/index.ts"
+
+[functions.kpay-verify-deposit]
+enabled = true
+verify_jwt = true
+import_map = "./functions/kpay-verify-deposit/deno.json"
+entrypoint = "./functions/kpay-verify-deposit/index.ts"

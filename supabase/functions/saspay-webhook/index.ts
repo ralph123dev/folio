@@ -44,6 +44,16 @@ Deno.serve(async (req) => {
         if (!reference)
             return jsonResponse(req, { error: "Identifiant de paiement absent" }, 400);
         const supabase = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
+        const { data: transaction, error: transactionError } = await supabase
+            .from("payment_transactions")
+            .select("provider_reference")
+            .eq("provider_reference", reference)
+            .eq("provider", "saspay")
+            .maybeSingle();
+        if (transactionError)
+            throw transactionError;
+        if (!transaction)
+            return jsonResponse(req, { error: "Paiement SasPay introuvable" }, 404);
         const { error } = await supabase.rpc("finalize_payment", {
             payment_reference: reference,
             payment_status: status,

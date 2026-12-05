@@ -13,6 +13,7 @@ import Dashboard from './components/Dashboard';
 import Freelancers from './components/Freelancers';
 import FormationLanding from './components/FormationLanding';
 import FormationReader from './components/FormationReader';
+import FormationChoiceModal from './components/FormationChoiceModal';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { useAuthListener } from './hooks/useAuthListener';
 import { supabase } from './supabaseClient';
@@ -26,13 +27,11 @@ function App() {
     const [showOnboarding, setShowOnboarding] = useState(false);
     const [showDashboard, setShowDashboard] = useState(false);
     const [showFreelancers, setShowFreelancers] = useState(false);
+    const [showFormationChoice, setShowFormationChoice] = useState(false);
     const [showFormationLanding, setShowFormationLanding] = useState(false);
     const [showFormationReader, setShowFormationReader] = useState(false);
     const [dashboardData, setDashboardData] = useState(null);
     const [checkingSession, setCheckingSession] = useState(true);
-    const [pendingFormation, setPendingFormation] = useState(() => {
-        return localStorage.getItem('folio_pending_formation') === 'true';
-    });
     useScrollReveal([introFinished, showAuth]);
     useAuthListener();
     const resetAllViews = () => {
@@ -43,34 +42,26 @@ function App() {
         setShowOnboarding(false);
         setShowAuth(false);
     };
-    const handleFormation = async () => {
-        if (!user) {
-            localStorage.setItem('folio_pending_formation', 'true');
-            setPendingFormation(true);
-            await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: { redirectTo: window.location.origin }
-            });
-            return;
-        }
-        try {
-            const { data } = await supabase
-                .from('formation_access')
-                .select('status')
-                .eq('user_id', user.id)
-                .maybeSingle();
-            resetAllViews();
-            if (data && data.status === 'active') {
-                setShowFormationReader(true);
+    const handleFormation = () => setShowFormationChoice(true);
+    const handleDeveloperChoice = () => {
+        setShowFormationChoice(false);
+        resetAllViews();
+        if (user) {
+            if (dashboardData) {
+                setShowDashboard(true);
             }
             else {
-                setShowFormationLanding(true);
+                setShowOnboarding(true);
             }
+            return;
         }
-        catch {
-            resetAllViews();
-            setShowFormationLanding(true);
-        }
+        setAuthMode('signup');
+        setShowAuth(true);
+    };
+    const handleFreelancerChoice = () => {
+        setShowFormationChoice(false);
+        resetAllViews();
+        setShowFreelancers(true);
     };
     useEffect(() => {
         let active = true;
@@ -108,7 +99,6 @@ function App() {
                     const wantsFormation = localStorage.getItem('folio_pending_formation') === 'true';
                     if (wantsFormation) {
                         localStorage.removeItem('folio_pending_formation');
-                        setPendingFormation(false);
                         try {
                             const { data: fAccess } = await supabase
                                 .from('formation_access')
@@ -144,7 +134,6 @@ function App() {
                     const wantsFormationNew = localStorage.getItem('folio_pending_formation') === 'true';
                     if (wantsFormationNew) {
                         localStorage.removeItem('folio_pending_formation');
-                        setPendingFormation(false);
                         setShowFormationLanding(true);
                     }
                     else {
@@ -253,7 +242,6 @@ function App() {
                 setShowFormationReader(true);
             }, onGoogleLogin: () => {
                 localStorage.setItem('folio_pending_formation', 'true');
-                setPendingFormation(true);
                 supabase.auth.signInWithOAuth({
                     provider: 'google',
                     options: { redirectTo: window.location.origin }
@@ -273,7 +261,7 @@ function App() {
                     setShowFreelancers(false);
                     supabase.auth.signOut();
                 }
-            }), _jsx(Freelancers, { user: user, onStart: () => { setAuthMode('signup'); setShowAuth(true); setShowFreelancers(false); } }), _jsx(Footer, { onFormation: handleFormation })]
+            }), _jsx(Freelancers, { user: user, onStart: () => { setAuthMode('signup'); setShowAuth(true); setShowFreelancers(false); } }), _jsx(Footer, { onFormation: handleFormation }), showFormationChoice && _jsx(FormationChoiceModal, { onClose: () => setShowFormationChoice(false), onDeveloper: handleDeveloperChoice, onFreelancer: handleFreelancerChoice })]
         }));
     }
     return (_jsxs("div", {
@@ -304,7 +292,7 @@ function App() {
                     }
                 }
             }), _jsx("section", { className: "partner-section reveal", "aria-labelledby": "partner-title", children: _jsxs("div", { className: "partner-content", children: [_jsxs("div", { className: "partner-copy", children: [_jsx("p", { className: "partner-kicker", children: "Partenaire" }), _jsx("h2", { id: "partner-title", className: "display-5 font-serif", children: "Des talents qui construisent l'avenir." }), _jsx("p", { className: "text-body-custom mb-0", children: "D\u00E9couvre HokAy, une plateforme qui aide les talents \u00E0 montrer ce qu'ils savent faire, d\u00E9velopper leurs comp\u00E9tences et ouvrir de nouvelles opportunit\u00E9s." }), _jsxs("a", { className: "partner-link", href: "https://hokay.site", target: "_blank", rel: "noopener noreferrer", children: ["D\u00E9couvrir HokAy ", _jsx("span", { "aria-hidden": "true", children: "\u2197" })] })] }), _jsx("a", { className: "partner-image-link", href: "https://hokay.site", target: "_blank", rel: "noopener noreferrer", "aria-label": "D\u00E9couvrir le partenaire HokAy", children: _jsx("img", { src: partenaireImage, alt: "Pr\u00E9sentation de la plateforme HokAy", className: "partner-image" }) })] }) }), _jsx(CtaSection, { onStart: () => { setAuthMode('signup'); setShowAuth(true); }, onFormation: handleFormation })]
-        }), _jsx(Footer, { onFormation: handleFormation })]
+        }), _jsx(Footer, { onFormation: handleFormation }), showFormationChoice && _jsx(FormationChoiceModal, { onClose: () => setShowFormationChoice(false), onDeveloper: handleDeveloperChoice, onFreelancer: handleFreelancerChoice })]
     }));
 }
 export default App;
